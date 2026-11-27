@@ -244,9 +244,9 @@ def draw_card(draw, story, x, y, w, h):
         num, font=nf, fill=GOLD_DARK,
     )
     city_size = 14
-    while city_size > 10 and draw.textlength(story["city"], font=bold(city_size)) > w - 104:
+    while city_size > 10 and draw.textlength(story["city"], font=bold(city_size)) > w - 92:
         city_size -= 1
-    draw.text((x + 44, y + 13), story["city"], font=bold(city_size), fill=GOLD)
+    draw.text((x + 82, y + 13), story["city"], font=bold(city_size), fill=GOLD)
 
     wide = w > 300
     head_font = bold(20 if wide else 19)
@@ -296,8 +296,8 @@ def render():
         y = TOP_Y if story["slot"] == "top" else BOT_Y
         h = TOP_H if story["slot"] == "top" else BOT_H
         draw_card(draw, story, x, y, w, h)
-        tile = emoji_tile(EMOJI[story["num"]], 46)
-        img.paste(tile, (int(x + w - 27 - 23), int(y + 24 - 23)), tile)
+        tile = emoji_tile(EMOJI[story["num"]], 36)
+        img.paste(tile, (int(x + 38), int(y + 6)), tile)
 
     for story in STORIES:
         px, py = pin_xy(story["lon"], story["lat"])
