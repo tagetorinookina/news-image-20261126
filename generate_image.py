@@ -57,6 +57,91 @@ def centered(draw, cx, y, text, font, fill):
     draw.text((cx - draw.textlength(text, font=font) / 2, y), text, font=font, fill=fill)
 
 
+CHIP_FILL = (20, 36, 72)
+
+
+def _pen(cx, cy, s):
+    def p(x, y):
+        return (cx + (x - 12) * s, cy + (y - 12) * s)
+
+    return p
+
+
+def icon_tag(d, cx, cy, s):
+    p = _pen(cx, cy, s)
+    d.polygon([p(4, 4), p(13, 4), p(20, 11), p(11, 20), p(4, 13)], fill=GOLD)
+    hx, hy = p(8.5, 8.5)
+    r = 1.9 * s
+    d.ellipse([hx - r, hy - r, hx + r, hy + r], fill=CHIP_FILL)
+
+
+def icon_flame(d, cx, cy, s):
+    p = _pen(cx, cy, s)
+    outline = [
+        (12, 1.5), (14.8, 5.5), (17.5, 8.5), (19, 12.5), (17.8, 17.5),
+        (14.5, 21), (10.5, 22), (6.8, 20.5), (4.8, 16.5), (5.2, 12),
+        (7, 8), (9.3, 5.8), (10.6, 9), (11.6, 11.5), (12.6, 9.5), (12.2, 5.5),
+    ]
+    d.polygon([p(x, y) for x, y in outline], fill=GOLD)
+    inner = [(12, 13), (14, 16.5), (13.4, 19.5), (12, 20.5), (10.6, 19.5), (10, 16.5)]
+    d.polygon([p(x, y) for x, y in inner], fill=CHIP_FILL)
+
+
+def icon_factory(d, cx, cy, s):
+    p = _pen(cx, cy, s)
+    d.rectangle([p(5, 9), p(8, 20.5)], fill=GOLD)
+    d.rectangle([p(10, 5.5), p(13, 20.5)], fill=GOLD)
+    d.polygon(
+        [p(13, 20.5), p(13, 12.5), p(16.5, 15), p(16.5, 12.5), p(20, 15), p(20, 20.5)],
+        fill=GOLD,
+    )
+    sx, sy = p(11.5, 3.2)
+    r = 1.1 * s
+    d.ellipse([sx - r, sy - r, sx + r, sy + r], fill=GOLD)
+
+
+def icon_jet(d, cx, cy, s):
+    p = _pen(cx, cy, s)
+    d.ellipse([p(10.6, 2), p(13.4, 8)], fill=GOLD)
+    d.rectangle([p(10.6, 5), p(13.4, 17.5)], fill=GOLD)
+    d.polygon([p(13.2, 10.5), p(19.5, 16.5), p(13.2, 15.5)], fill=GOLD)
+    d.polygon([p(10.8, 10.5), p(4.5, 16.5), p(10.8, 15.5)], fill=GOLD)
+    d.polygon([p(13.2, 16), p(16.2, 19.8), p(13.2, 18.6)], fill=GOLD)
+    d.polygon([p(10.8, 16), p(7.8, 19.8), p(10.8, 18.6)], fill=GOLD)
+
+
+def icon_rocket(d, cx, cy, s):
+    p = _pen(cx, cy, s)
+    d.ellipse([p(9, 2), p(15, 10)], fill=GOLD)
+    d.rectangle([p(9, 6), p(15, 17.8)], fill=GOLD)
+    d.polygon([p(9, 12.5), p(4.8, 18.5), p(9, 17.5)], fill=GOLD)
+    d.polygon([p(15, 12.5), p(19.2, 18.5), p(15, 17.5)], fill=GOLD)
+    d.polygon([p(10.2, 18), p(12, 22.2), p(13.8, 18)], fill=GOLD)
+    wx, wy = p(12, 9)
+    r = 1.8 * s
+    d.ellipse([wx - r, wy - r, wx + r, wy + r], fill=CHIP_FILL)
+
+
+def icon_radiation(d, cx, cy, s):
+    r_out = 10 * s
+    for start in (240, 0, 120):
+        d.pieslice([cx - r_out, cy - r_out, cx + r_out, cy + r_out], start, start + 60, fill=GOLD)
+    r_mid = 3.6 * s
+    d.ellipse([cx - r_mid, cy - r_mid, cx + r_mid, cy + r_mid], fill=CHIP_FILL)
+    r_in = 1.9 * s
+    d.ellipse([cx - r_in, cy - r_in, cx + r_in, cy + r_in], fill=GOLD)
+
+
+ICONS = {
+    1: icon_tag,
+    2: icon_flame,
+    3: icon_factory,
+    4: icon_jet,
+    5: icon_rocket,
+    6: icon_radiation,
+}
+
+
 # Land as column spans on a 96 x 40 dot grid (lon -180..180, lat 83..-59).
 LAND = {
     0: [(20, 25), (36, 40), (62, 70), (82, 88)],
@@ -221,9 +306,15 @@ def draw_card(draw, story, x, y, w, h):
         num, font=nf, fill=GOLD_DARK,
     )
     city_size = 14
-    while city_size > 10 and draw.textlength(story["city"], font=bold(city_size)) > w - 58:
+    while city_size > 10 and draw.textlength(story["city"], font=bold(city_size)) > w - 104:
         city_size -= 1
     draw.text((x + 44, y + 13), story["city"], font=bold(city_size), fill=GOLD)
+    chip_cx, chip_cy, chip_r = x + w - 27, y + 24, 17
+    draw.ellipse(
+        [chip_cx - chip_r, chip_cy - chip_r, chip_cx + chip_r, chip_cy + chip_r],
+        fill=CHIP_FILL, outline=GOLD, width=2,
+    )
+    ICONS[story["num"]](draw, chip_cx, chip_cy, 1.3)
     wide = w > 300
     head_font = bold(20 if wide else 19)
     head_lines = wrap(draw, story["head"], head_font, w - 28)
